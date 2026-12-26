@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PRWork::BotWakeLock");
+        try { wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PRWork::BotWakeLock"); } catch (Exception e) {}
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -370,13 +370,13 @@ public class MainActivity extends AppCompatActivity {
     private void basculerBot() {
         botRunning = !botRunning;
         if (botRunning) {
-            if (!wakeLock.isHeld()) wakeLock.acquire(4 * 60 * 60 * 1000L);
+            try { if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire(4 * 60 * 60 * 1000L); } catch (Exception e) {}
             btnStartBot.setText("⏹ ARRÊTER LE BOT");
             btnStartBot.setBackground(creerFondArrondi("#D32F2F", 24));
             txtStatus.setText("Démarrage des tâches en arrière-plan (30s-55s/tâche)...");
             webViewPr.loadUrl("https://pr.social");
         } else {
-            if (wakeLock.isHeld()) wakeLock.release();
+            try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception e) {}
             btnStartBot.setText("▶ DÉMARRER LE BOT");
             btnStartBot.setBackground(creerFondArrondi("#FF5722", 24));
             txtStatus.setText("Bot arrêté à : Tâche " + completedTasks + " terminée.");
