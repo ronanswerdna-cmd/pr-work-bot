@@ -1,4 +1,4 @@
-name: Build Android APK
+﻿name: Build Android APK
 on: [push]
 
 jobs:
@@ -6,15 +6,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Installer les dependances
+        run: npm install
       - uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
-      - name: Donner les droits à Gradle
+      - name: Donner les droits a Gradle
         run: chmod +x android/gradlew
-      - name: Compiler l'APK Debug
+      - name: Compiler APK Debug
         run: cd android && ./gradlew assembleDebug
-      - name: Télécharger l'APK
+      - name: Telecharger APK
         uses: actions/upload-artifact@v4
         with:
           name: PR-Work-Bot-APK
